@@ -89,7 +89,7 @@ void CUIMapLocationHint::SetInfoMSpot(CMapSpot* spot)
     CMapLocation* ml = spot->MapLocation();
 
     CGameTask* gt = Level().GameTaskManager().HasGameTask(ml, true);
-    if (gt)
+    if (gt && m_info["t_caption"])
         SetInfoTask(gt);
     else
         SetInfoStr(ml->GetHint());
@@ -100,13 +100,16 @@ void CUIMapLocationHint::SetInfoTask(CGameTask* task)
     SetInfoMode(2);
     CUIStatic* S = m_info["t_icon"];
 
-    const bool enableIcon = S->InitTexture(task->m_icon_texture_name.c_str());
-    S->SetStretchTexture(true);
+    bool enableIcon = false;
+    if (S)
+    {
+        enableIcon = S->InitTexture(task->m_icon_texture_name.c_str());
+        S->SetStretchTexture(true);
+    }
 
     S = m_info["t_caption"];
     S->TextItemControl()->SetTextST(task->m_Title.c_str());
     S->AdjustHeightToText();
-    // float new_w						= S->GetWndPos().x + S->GetWndSize().x + 20.0f;
 
     S = m_info["t_time"];
     S->TextItemControl()->SetText(InventoryUtilities::GetTimeAndDateAsString(task->m_ReceiveTime).c_str());
@@ -130,6 +133,8 @@ void CUIMapLocationHint::SetInfoTask(CGameTask* task)
     pos.y = m_info["t_time"]->GetWndPos().y + m_info["t_time"]->GetWndSize().y + 7;
     S->SetWndPos(pos);
 
+    const float text_x = m_info["t_icon"] ? m_posx_icon : m_info["t_caption"]->GetWndPos().x;
+
     S = m_info["t_hint_text"];
     S->TextItemControl()->SetTextST(task->m_Description.c_str());
     S->AdjustHeightToText();
@@ -141,11 +146,11 @@ void CUIMapLocationHint::SetInfoTask(CGameTask* task)
     {
         S = m_info["t_time"];
     }
-    pos.x = m_posx_icon;
+    pos.x = text_x;
     pos.y = S->GetWndPos().y + S->GetWndSize().y + 10;
     m_info["t_hint_text"]->SetWndPos(pos);
 
-    if (enableIcon)
+    if (enableIcon && m_info["t_icon"])
     {
         m_info["t_icon"]->Show(true);
         float w = m_info["t_time"]->GetWidth();
@@ -173,20 +178,21 @@ void CUIMapLocationHint::SetInfoTask(CGameTask* task)
     }
     else
     {
-        m_info["t_icon"]->Show(false);
+        if (m_info["t_icon"])
+            m_info["t_icon"]->Show(false);
         float w = m_info["t_hint_text"]->GetWidth();
 
         Fvector2 pos = m_info["t_caption"]->GetWndPos();
-        pos.x = m_posx_icon;
+        pos.x = text_x;
         m_info["t_caption"]->SetWndPos(pos);
         m_info["t_caption"]->SetWidth(w);
 
         pos = m_info["t_time"]->GetWndPos();
-        pos.x = m_posx_icon;
+        pos.x = text_x;
         m_info["t_time"]->SetWndPos(pos);
 
         pos = m_info["t_time_rem"]->GetWndPos();
-        pos.x = m_posx_icon;
+        pos.x = text_x;
         m_info["t_time_rem"]->SetWndPos(pos);
     }
 

@@ -335,7 +335,19 @@ void CGameTask::SetTaskState(ETaskState state, TASK_OBJECTIVE_ID objective_id)
                 objective.SetTaskState(state);
         }
     }
+    else if (ShadowOfChernobylMode && state == eTaskStateCompleted && m_active_objective == objective_id)
+    {
+        for (size_t i = 0; i < m_Objectives.size(); ++i)
+        {
+            if (m_Objectives[i].GetTaskState() == eTaskStateInProgress)
+            {
+                SetActiveObjective(static_cast<TASK_OBJECTIVE_ID>(i + 1));
+                break;
+            }
+        }
+    }
 }
+
 
 bool CGameTask::HasObjectiveInProgress() const
 {
@@ -359,6 +371,8 @@ void CGameTask::OnArrived()
         objective.m_task_state = eTaskStateInProgress;
         if (objective.m_task_type == eTaskTypeDummy)
             objective.m_task_type = eTaskTypeStoryline;
+        if (ShadowOfChernobylMode)
+            objective.CreateMapLocation(false);
     }
 
     m_read = false;
@@ -414,8 +428,14 @@ void SGameTaskObjective::CreateMapLocation(bool on_load)
                 break;
             }
         }
-        //.		m_linked_map_location =	Level().MapManager().GetMapLocation(m_map_location, m_map_object_id);
+        if (!m_linked_map_location && ShadowOfChernobylMode)
+        {
+            m_linked_map_location = Level().MapManager().AddMapLocation(m_map_location, m_map_object_id);
+            if (m_linked_map_location)
+                m_linked_map_location->m_owner_task_id = m_parent->m_ID;
+        }
     }
+
     else
     {
         m_linked_map_location = Level().MapManager().AddMapLocation(m_map_location, m_map_object_id);
@@ -642,11 +662,18 @@ void CGameTask::load(IReader& stream)
     {
         m_Objectives[i].m_parent = this;
         load_data(m_Objectives[i], stream);
+        if (ShadowOfChernobylMode && m_Objectives[i].GetTaskState() == eTaskStateInProgress)
+        {
+            m_Objectives[i].CreateMapLocation(true);
+            if (m_active_objective == ROOT_TASK_OBJECTIVE)
+                SetActiveObjective(static_cast<TASK_OBJECTIVE_ID>(i + 1));
+        }
     }
 
     CommitScriptHelperContents();
     CreateMapLocation(true);
 }
+
 
 void SGameTaskObjective::SetIconName_script(pcstr tex)
 {
