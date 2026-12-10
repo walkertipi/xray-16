@@ -399,7 +399,7 @@ bool CHudItem::isHUDAnimationExist(pcstr anim_name, bool silent) const
     else
         return false; // No hud section, no warning
 #ifdef DEBUG
-    if (!silent)
+    if (!silent && !ShadowOfChernobylMode)
         Msg("~ [WARNING] ------ Animation [%s] does not exist in [%s]", anim_name, HudSection().c_str());
 #endif
     return false;

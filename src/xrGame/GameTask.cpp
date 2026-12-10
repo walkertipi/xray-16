@@ -525,7 +525,12 @@ bool SGameTaskObjective::CheckFunctions(const task_state_functors& v) const
     for (; it != v.end(); ++it)
     {
         if ((*it).is_valid())
-            res = (*it)(m_parent->m_ID.c_str());
+        {
+            if (ShadowOfChernobylMode)
+                res = (*it)(m_parent->m_ID.c_str(), m_idx);
+            else
+                res = (*it)(m_parent->m_ID.c_str());
+        }
         if (!res)
             break;
     }
@@ -538,7 +543,12 @@ void SGameTaskObjective::CallAllFuncs(const task_state_functors& v)
     for (; it != v.end(); ++it)
     {
         if ((*it).is_valid())
-            (*it)(m_parent->m_ID.c_str());
+        {
+            if (ShadowOfChernobylMode)
+                (*it)(m_parent->m_ID.c_str(), m_idx);
+            else
+                (*it)(m_parent->m_ID.c_str());
+        }
     }
 }
 

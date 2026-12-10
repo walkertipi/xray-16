@@ -227,7 +227,8 @@ bool CDetailPathManager::compute_circles(STrajectoryPoint& point, SCirclePoint* 
 {
     if (fis_zero(point.angular_velocity))
     {
-        VERIFY2(0, "point.angular_velocity is zero");
+        if (!ShadowOfChernobylMode)
+            VERIFY2(0, "point.angular_velocity is zero");
         return false;
     }
 
@@ -240,3 +241,4 @@ bool CDetailPathManager::compute_circles(STrajectoryPoint& point, SCirclePoint* 
     circles[1].center.y = point.direction.x * point.radius + point.position.y;
     return true;
 }
+

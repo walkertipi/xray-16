@@ -88,9 +88,14 @@ void CStateMonsterSmartTerrainTaskAbstract::setup_substates()
 
     if (this->current_substate == eStateSmartTerrainTaskLevelPathWalk)
     {
+        CSE_ALifeMonsterAbstract* monster =
+        smart_cast<CSE_ALifeMonsterAbstract*>(ai().alife().objects().object(this->object->ID()));
+        if (monster && monster->m_smart_terrain_id != 0xffff)
+            m_current_task = monster->brain().smart_terrain().task(monster);
+
         SStateDataMoveToPointEx data;
 
-        data.vertex = m_current_task->level_vertex_id();
+        data.vertex = m_current_task ? m_current_task->level_vertex_id() : this->object->ai_location().level_vertex_id();
         data.point = ai().level_graph().vertex_position(data.vertex);
         data.action.action = ACT_WALK_FWD;
         data.action.time_out = 0; // do not use time out
@@ -167,16 +172,15 @@ void CStateMonsterSmartTerrainTaskAbstract::check_force_state()
 
     // check if task has changed
     CALifeSmartTerrainTask* task = monster->brain().smart_terrain().task(monster);
-    if (!task || (m_current_task != task))
+    if (!task || (!ShadowOfChernobylMode && (m_current_task != task)))
     {
         if (this->current_substate != u32(-1))
             this->get_state_current()->critical_finalize();
 
         this->current_substate = u32(-1);
         this->prev_substate = u32(-1);
-
-        m_current_task = task;
     }
+    m_current_task = task;
 }
 
 #undef TEMPLATE_SPECIALIZATION

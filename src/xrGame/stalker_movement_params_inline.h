@@ -34,7 +34,7 @@ IC void stalker_movement_params::desired_position(Fvector const* position)
 IC Fvector const* stalker_movement_params::desired_position() const { return (m_desired_position); }
 IC void stalker_movement_params::desired_direction(Fvector const* direction)
 {
-    if (!direction)
+    if (!direction || fis_zero(direction->square_magnitude()))
     {
         m_desired_direction_impl.set(flt_max, flt_max, flt_max);
         m_desired_direction = 0;
@@ -44,6 +44,7 @@ IC void stalker_movement_params::desired_direction(Fvector const* direction)
     cover_id("");
 
     m_desired_direction_impl = *direction;
+    m_desired_direction_impl.normalize();
     VERIFY(fsimilar(m_desired_direction_impl.magnitude(), 1.f));
     m_desired_direction = &m_desired_direction_impl;
 }

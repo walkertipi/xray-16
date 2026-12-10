@@ -42,6 +42,15 @@ bool CStateMonsterSmartTerrainTaskGraphWalkAbstract::check_start_conditions()
 TEMPLATE_SPECIALIZATION
 bool CStateMonsterSmartTerrainTaskGraphWalkAbstract::check_completion()
 {
+    CSE_ALifeMonsterAbstract* monster =
+    smart_cast<CSE_ALifeMonsterAbstract*>(ai().alife().objects().object(this->object->ID()));
+    if (!monster || monster->m_smart_terrain_id == 0xffff)
+        return true;
+
+    m_task = monster->brain().smart_terrain().task(monster);
+    if (!m_task)
+        return true;
+
     // if we get to the graph point - work complete
     if (this->object->ai_location().game_vertex_id() == m_task->game_vertex_id())
         return true;
@@ -54,7 +63,14 @@ void CStateMonsterSmartTerrainTaskGraphWalkAbstract::execute()
     this->object->set_action(ACT_WALK_FWD);
     this->object->set_state_sound(MonsterSound::eMonsterSoundIdle);
 
-    this->object->path().detour_graph_points(m_task->game_vertex_id());
+    CSE_ALifeMonsterAbstract* monster =
+    smart_cast<CSE_ALifeMonsterAbstract*>(ai().alife().objects().object(this->object->ID()));
+    if (!monster || monster->m_smart_terrain_id == 0xffff)
+        return;
+
+    m_task = monster->brain().smart_terrain().task(monster);
+    if (m_task)
+        this->object->path().detour_graph_points(m_task->game_vertex_id());
 }
 
 #undef TEMPLATE_SPECIALIZATION
