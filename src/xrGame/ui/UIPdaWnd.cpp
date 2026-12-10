@@ -16,6 +16,7 @@
 #include "xrUICore/Windows/UIFrameLineWnd.h"
 #include "Common/object_broker.h"
 #include "UIMessagesWindow.h"
+#include "UISocTaskWnd.h"
 #include "UIMainIngameWnd.h"
 #include "xrUICore/TabControl/UITabButton.h"
 #include "xrUICore/Static/UIAnimatedStatic.h"
@@ -41,6 +42,7 @@ CUIPdaWnd::CUIPdaWnd() : CUIDialogWnd(CUIPdaWnd::GetDebugType())
 {
     pUIMapWnd = nullptr;
     pUITaskWnd = nullptr;
+    pUISocTaskWnd = nullptr;
     pUIFactionWarWnd = nullptr;
     pUIActorInfo = nullptr;
     pUIRankingWnd = nullptr;
@@ -55,6 +57,8 @@ CUIPdaWnd::~CUIPdaWnd()
         delete_data(pUIMapWnd);
     if (pUITaskWnd)
         delete_data(pUITaskWnd);
+    if (pUISocTaskWnd)
+        delete_data(pUISocTaskWnd);
     if (pUIFactionWarWnd)
         delete_data(pUIFactionWarWnd);
     if (pUIActorInfo)
@@ -125,6 +129,13 @@ void CUIPdaWnd::Init()
         pUITaskWnd = xr_new<CUITaskWnd>(m_hint_wnd);
         if (!pUITaskWnd->Init())
             xr_delete(pUITaskWnd);
+
+        if (ShadowOfChernobylMode)                  // <-- ADD
+        {                                           // <-- THESE
+            pUISocTaskWnd = xr_new<CUISocTaskWnd>();// <-- FIVE
+            if (!pUISocTaskWnd->Init())             // <-- LINES
+                xr_delete(pUISocTaskWnd);           // <--
+        }                                           // <--
 
         pUIFactionWarWnd = xr_new<CUIFactionWarWnd>(m_hint_wnd);
         if (!pUIFactionWarWnd->Init())
@@ -227,7 +238,7 @@ void CUIPdaWnd::Show(bool status)
             SetActiveSubdialog(m_sActiveSection);
         else
         {
-            cpcstr subdialog = pUIMapWnd && !pUITaskWnd ? "eptMap" : "eptTasks";
+            cpcstr subdialog = pUIMapWnd && !pUITaskWnd && !pUISocTaskWnd ? "eptMap" : "eptTasks";
             SetActiveSubdialog(subdialog);
             UITabControl->SetActiveTab(subdialog);
         }
@@ -283,12 +294,13 @@ void CUIPdaWnd::SetActiveSubdialog(const shared_str& section)
     const std::tuple<shared_str, pcstr, CUIWindow*> availableWindowsList[] =
     {
         { "eptMap",         nullptr, pUIMapWnd },
-        { "eptTasks",       nullptr, pUITaskWnd },
+        { "eptTasks",       nullptr, ShadowOfChernobylMode ? static_cast<CUIWindow*>(pUISocTaskWnd) : static_cast<CUIWindow*>(pUITaskWnd) },
         { "eptFractionWar", nullptr, pUIFactionWarWnd },
         { "eptStatistics",  "ui_pda_actor_info", pUIActorInfo },
         { "eptRanking",     nullptr, pUIRankingWnd },
         { "eptLogs",        nullptr, pUILogsWnd },
     };
+
 
     pcstr soc_infoportion{};
     for (const auto& [id, info, wnd] : availableWindowsList)

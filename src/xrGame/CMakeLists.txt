@@ -2298,6 +2298,8 @@ target_sources(xrGame PRIVATE
     ui/UIRankingsCoC.h
     ui/UIRankingWnd.cpp
     ui/UIRankingWnd.h
+    ui/UISocTaskWnd.cpp
+    ui/UISocTaskWnd.h
     ui/UIScriptWnd.cpp
     ui/UIScriptWnd.h
     ui/UIScriptWnd_script.cpp
