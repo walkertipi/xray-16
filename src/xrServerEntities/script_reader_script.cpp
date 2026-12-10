@@ -24,7 +24,14 @@ void CScriptReader::script_register(lua_State* luaState)
             .def("r_float", &IReader::r_float)
             .def("r_u64", &IReader::r_u64)
             .def("r_s64", &IReader::r_s64)
-            .def("r_u32", &IReader::r_u32)
+            .def("r_u32", +[](IReader* self) -> lua_Integer
+            {
+                u32 val = self->r_u32();
+                if (ShadowOfChernobylMode)
+                    return static_cast<s32>(val);
+                return val;
+            })
+
             .def("r_s32", &IReader::r_s32)
             .def("r_u16", &IReader::r_u16)
             .def("r_s16", &IReader::r_s16)
