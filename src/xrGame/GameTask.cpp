@@ -78,15 +78,17 @@ void CGameTask::Load(const TASK_ID& id)
     m_ID = id;
 
     auto& gameTaskXml = CGameTaskManager::m_gameTaskXml; // not multithread friendly
-    if (gameTaskXml.IsErrored())
+    if (gameTaskXml.IsErrored() || !gameTaskXml.GetRoot())
     {
-        Msg("! Trying to load task [%s], but failed to load gameplay/game_tasks.xml", m_ID.c_str());
-        return;
+        gameTaskXml.SetLocalRoot(nullptr);
+        gameTaskXml.ClearInternal();
+        gameTaskXml.Load(CONFIG_PATH, "gameplay", "game_tasks.xml", false);
     }
+    gameTaskXml.SetLocalRoot(gameTaskXml.GetRoot());
 
     const XML_NODE task_node = gameTaskXml.NavigateToNodeWithAttribute("game_task", "id", id.c_str());
 
-    THROW3(task_node, "game task id = ", id.c_str());
+        THROW3(task_node, "game task id = ", id.c_str());
     gameTaskXml.SetLocalRoot(task_node);
     m_Title = gameTaskXml.Read(gameTaskXml.GetLocalRoot(), "title", 0, nullptr);
     m_priority = gameTaskXml.ReadAttribInt(gameTaskXml.GetLocalRoot(), "prio", -1);
@@ -333,6 +335,8 @@ void CGameTask::SetTaskState(ETaskState state, TASK_OBJECTIVE_ID objective_id)
         {
             if (objective.GetTaskState() == eTaskStateInProgress)
                 objective.SetTaskState(state);
+            else if (state == eTaskStateCompleted || state == eTaskStateFail)
+                objective.RemoveMapLocations(false);
         }
     }
     else if (ShadowOfChernobylMode && state == eTaskStateCompleted && m_active_objective == objective_id)
@@ -662,7 +666,8 @@ void CGameTask::load(IReader& stream)
     {
         m_Objectives[i].m_parent = this;
         load_data(m_Objectives[i], stream);
-        if (ShadowOfChernobylMode && m_Objectives[i].GetTaskState() == eTaskStateInProgress)
+        if (ShadowOfChernobylMode && GetTaskState() == eTaskStateInProgress &&
+            m_Objectives[i].GetTaskState() == eTaskStateInProgress)
         {
             m_Objectives[i].CreateMapLocation(true);
             if (m_active_objective == ROOT_TASK_OBJECTIVE)

@@ -62,6 +62,7 @@ CGameTaskManager::~CGameTaskManager()
     delete_data(m_gametasks_wrapper);
     for (auto& taskId : g_active_task_id)
         taskId = nullptr;
+    m_gameTaskXml.SetLocalRoot(nullptr);
     m_gameTaskXml.ClearInternal();
 }
 

@@ -217,6 +217,8 @@ void CAI_Crow::switch2_DeathFall()
 
 void CAI_Crow::state_Flying(float fdt)
 {
+    clamp(fdt, 0.001f, 0.1f);
+
     // Update position and orientation of the planes
     float fAT = fASpeed * fdt;
     Fvector& vDirection = XFORM().k;
@@ -265,7 +267,8 @@ void CAI_Crow::state_Flying(float fdt)
     vOldPosition.set(Position());
     XFORM().setHPB(vHPB.x, vHPB.y, vHPB.z);
     Position().mad(vOldPosition, vDirection, fSpeed * fdt);
-    VERIFY2(valid_pos(Position()), dbg_valide_pos_string(Position(), this, "state_Flying		(float fdt)"));
+    if (!valid_pos(Position()))
+        Position().set(vOldPosition);
 }
 
 void CAI_Crow::state_DeathFall()

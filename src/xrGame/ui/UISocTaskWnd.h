@@ -28,6 +28,7 @@ class CUISocTaskWnd final : public CUIWindow, public CUIWndCallback
     void OnFilterChanged(CUIWindow* w, void* d);
     void OnPrimaryCheckClicked(CUIWindow* w, void* d);
     void OnTaskItemClicked(CUIWindow* w, void* d);
+    void OnObjectiveItemClicked(CUIWindow* w, void* d);
 
 public:
     CUISocTaskWnd();

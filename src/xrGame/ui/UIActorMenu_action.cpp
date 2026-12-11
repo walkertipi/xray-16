@@ -316,6 +316,7 @@ bool CUIActorMenu::OnItemRButtonClick(CUICellItem* itm)
 
 bool CUIActorMenu::OnItemFocusReceive(CUICellItem* itm)
 {
+    if (!itm || !itm->m_pData) return false;
     InfoCurItem(NULL);
     m_item_info_view = true;
 

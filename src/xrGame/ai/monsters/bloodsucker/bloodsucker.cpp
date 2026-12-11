@@ -71,7 +71,8 @@ void CAI_Bloodsucker::Load(LPCSTR section)
     if (!pSettings->line_exist(section, "is_friendly"))
         com_man().add_ability(ControlCom::eControlRunAttack);
     com_man().add_ability(ControlCom::eControlRotationJump);
-    com_man().add_ability(ControlCom::eControlJump);
+    if (!ShadowOfChernobylMode)
+        com_man().add_ability(ControlCom::eControlJump);
 
     invisible_vel = { 0.1f, 0.1f };
 
@@ -267,8 +268,11 @@ void CAI_Bloodsucker::reinit()
     // SControlRotationJumpData::eStopAtOnce | SControlRotationJumpData::eRotateOnce);
     com_man().add_rotation_jump_data("run_turn_l_0", "run_turn_l_1", "run_turn_r_0", "run_turn_r_1", PI_DIV_2);
 
-    com_man().load_jump_data("boloto_jump_prepare", 0, "boloto_jump_fly", "boloto_jump_end", u32(-1),
-        MonsterMovement::eBloodsuckerVelocityParameterJumpGround, 0);
+    if (!ShadowOfChernobylMode)
+    {
+        com_man().load_jump_data("boloto_jump_prepare", 0, "boloto_jump_fly", "boloto_jump_end", u32(-1),
+            MonsterMovement::eBloodsuckerVelocityParameterJumpGround, 0);
+    }
 
     // save visual
     m_visual_default = cNameVisual();

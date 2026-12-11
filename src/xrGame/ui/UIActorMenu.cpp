@@ -746,6 +746,8 @@ void CUIActorMenu::set_highlight_item(CUICellItem* cell_item)
 
 void CUIActorMenu::highlight_armament(PIItem item, CUIDragDropListEx* ddlist)
 {
+    if (!item || !ddlist)
+        return;
     ddlist->clear_select_armament();
     highlight_ammo_for_weapon(item, ddlist);
     highlight_weapons_for_ammo(item, ddlist);
@@ -785,7 +787,11 @@ void CUIActorMenu::highlight_ammo_for_weapon(PIItem weapon_item, CUIDragDropList
     for (u32 i = 0; i < cnt; ++i)
     {
         CUICellItem* ci = ddlist->GetItemIdx(i);
-        PIItem item = (PIItem)ci->m_pData;
+        if (!ci)
+        {
+            continue;
+        }
+            PIItem item = (PIItem)ci->m_pData;
         if (!item)
         {
             continue;
@@ -826,6 +832,10 @@ void CUIActorMenu::highlight_weapons_for_ammo(PIItem ammo_item, CUIDragDropListE
     for (u32 i = 0; i < cnt; ++i)
     {
         CUICellItem* ci = ddlist->GetItemIdx(i);
+        if (!ci)
+        {
+            continue;
+        }
         PIItem item = (PIItem)ci->m_pData;
         if (!item)
         {
@@ -915,6 +925,10 @@ void CUIActorMenu::highlight_weapons_for_addon(PIItem addon_item, CUIDragDropLis
     for (u32 i = 0; i < cnt; ++i)
     {
         CUICellItem* ci = ddlist->GetItemIdx(i);
+        if (!ci)
+        {
+            continue;
+        }
         PIItem item = (PIItem)ci->m_pData;
         if (!item)
         {
