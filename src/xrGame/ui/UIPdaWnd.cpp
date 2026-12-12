@@ -83,6 +83,8 @@ void CUIPdaWnd::Init()
     CUIXmlInit::InitWindow(uiXml, "main", 0, this);
 
     UIMainPdaFrame = UIHelper::CreateStatic(uiXml, "background_static", this);
+    if (ShadowOfChernobylMode && UIMainPdaFrame)
+        UIMainPdaFrame->SetStretchTexture(true);
 
     CUIXmlInit::InitAutoStaticGroup(uiXml, "", 0, this);
 

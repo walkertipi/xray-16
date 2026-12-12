@@ -1569,7 +1569,8 @@ void CUIActorMenu::UpdateOutfit()
 
     if (ShadowOfChernobylMode)
     {
-        m_pLists[eInventoryBeltList]->ResetCellsCapacity();
+        if (m_pLists[eInventoryBeltList]->ItemsCount() == 0)
+            m_pLists[eInventoryBeltList]->ResetCellsCapacity();
         return;
     }
     if (!outfit)

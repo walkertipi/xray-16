@@ -51,6 +51,7 @@ bool CUISocTaskWnd::Init()
     auto* left_frame = UIHelper::CreateStatic(xml, "left_frame", this, false);
     if (!left_frame)
         return false;
+    left_frame->SetStretchTexture(true);
     xml.SetLocalRoot(main_node);
     CUIXmlInit::InitAutoStaticGroup(xml, "left_frame", 0, left_frame);
 
@@ -66,16 +67,6 @@ bool CUISocTaskWnd::Init()
             CUIXmlInit::InitAnimatedStatic(xml, "left_frame:left_frame_header:anim_static", 0, anim);
         }
     }
-
-    // After initializing the window, add these constraints
-    const float max_width = 600.f;  // Reasonable PDA width
-    const float max_height = 400.f; // Reasonable PDA height
-
-    // Constrain the window size - MOVED OUTSIDE THE IF BLOCK
-    if (this->GetWidth() > max_width)
-        this->SetWidth(max_width);
-    if (this->GetHeight() > max_height)
-        this->SetHeight(max_height);
 
     xml.SetLocalRoot(main_node);
     m_primary_or_all = UIHelper::CreateCheck(xml, "left_frame:primary_or_all", left_frame, false);
@@ -110,6 +101,8 @@ bool CUISocTaskWnd::Init()
     CUIXmlInit::InitWindow(xml, "right_frame:task_descr_view", 0, descr_view);
     xml.SetLocalRoot(main_node);
     auto* right_main = UIHelper::CreateStatic(xml, "right_frame:task_descr_view:main_frame", descr_view, false);
+    if (right_main)
+        right_main->SetStretchTexture(true);
     CUIWindow* descr_parent = right_main ? static_cast<CUIWindow*>(right_main) : descr_view;
     xml.SetLocalRoot(main_node);
     CUIXmlInit::InitAutoStaticGroup(xml, "right_frame:task_descr_view:main_frame", 0, descr_parent);

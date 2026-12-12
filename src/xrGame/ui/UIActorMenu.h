@@ -160,6 +160,8 @@ protected:
     CUIStatic* m_ActorMoney{};
     CUIStatic* m_TradeActorMoney{};
     CUIStatic* m_PartnerMoney{};
+    CUIStatic* m_TradeActorPrice{};
+    CUIStatic* m_TradePartnerPrice{};
 
     // Trade bar
     CUITradeBar* m_ActorTradeBar;

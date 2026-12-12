@@ -655,6 +655,7 @@ void CGameTask::save(IWriter& stream)
 void CGameTask::load(IReader& stream)
 {
     load_data(m_ID, stream);
+    Load(m_ID);
     load_data(m_priority, stream);
     SGameTaskObjective::load(stream);
 

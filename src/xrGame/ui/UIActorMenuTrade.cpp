@@ -388,6 +388,28 @@ void CUIActorMenu::UpdatePrices()
 
     m_ActorTradeBar->UpdateData(actor_price, actor_weight);
     m_PartnerTradeBar->UpdateData(partner_price, partner_weight);
+    if (ShadowOfChernobylMode)
+    {
+        string128 buf;
+        if (m_TradeActorPrice)
+        {
+            xr_sprintf(buf, "%s   %s %d %s",
+                       StringTable().translate("ui_st_your_items").c_str(),
+                       StringTable().translate("ui_st_price").c_str(),
+                       actor_price,
+                       StringTable().GetCurrency().c_str());
+            m_TradeActorPrice->SetText(buf);
+        }
+        if (m_TradePartnerPrice)
+        {
+            xr_sprintf(buf, "%s   %s %d %s",
+                       StringTable().translate("ui_st_others_items").c_str(),
+                       StringTable().translate("ui_st_price").c_str(),
+                       partner_price,
+                       StringTable().GetCurrency().c_str());
+            m_TradePartnerPrice->SetText(buf);
+        }
+    }
 }
 
 void CUIActorMenu::OnBtnPerformTrade(CUIWindow* w, void* d)

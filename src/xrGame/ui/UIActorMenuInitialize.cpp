@@ -395,6 +395,22 @@ void CUIActorMenu::InitializeTradeMode(CUIXml& uiXml)
 
     CUIStatic* actorTradeWnd = UIHelper::CreateStatic(uiXml, "static", 0, m_pTradeWnd);
     CUIStatic* partnerTradeWnd = UIHelper::CreateStatic(uiXml, "static", 1, m_pTradeWnd);
+    if (ShadowOfChernobylMode && uiXml.NavigateToNode("price_mt_static", 0))
+    {
+        m_TradeActorPrice = UIHelper::CreateStatic(uiXml, "price_mt_static", actorTradeWnd);
+        m_TradePartnerPrice = UIHelper::CreateStatic(uiXml, "price_mt_static", partnerTradeWnd);
+        if (m_TradeActorPrice)
+        {
+            m_TradeActorPrice->SetFont(UI().Font().pFontGraffiti22Russian);
+            m_TradeActorPrice->SetTextColor(color_rgba(238, 153, 26, 255));
+        }
+        if (m_TradePartnerPrice)
+        {
+            m_TradePartnerPrice->SetFont(UI().Font().pFontGraffiti22Russian);
+            m_TradePartnerPrice->SetTextColor(color_rgba(238, 153, 26, 255));
+        }
+    }
+
 
     std::tuple<eActorMenuListType, int, CUIStatic*> inventory_lists[] =
     {
